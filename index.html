@@ -13,14 +13,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="AVN Plates" />
-  <link rel="stylesheet" href="app.css?v=1264dda1a4" />
-  <script defer src="app.js?v=d69f3cc508"></script>
+  <link rel="stylesheet" href="app.css?v=d2d1ef7022" />
+  <script defer src="app.js?v=6b2d557679"></script>
 </head>
 <body>
   <div id="root"><div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#64748b;font-size:14px"><img src="apple-touch-icon.png" alt="" width="64" height="64" style="border-radius:16px" />Loading AVN EcoPlates…</div></div>
   <script>
     window.addEventListener('error', function (e) { var r = document.getElementById('root'); if (r && !r.dataset.started && /app\.js/.test(e.filename || '')) r.textContent = 'Could not start the app: ' + e.message; });
     if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    // Android (Chrome) offers to install the app; keep the offer so the "Install app" button can use it.
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__avnInstall = e; window.dispatchEvent(new Event('avn-install-ready')); });
+    window.addEventListener('appinstalled', function () { window.__avnInstall = null; window.dispatchEvent(new Event('avn-install-ready')); });
   </script>
 </body>
 </html>
