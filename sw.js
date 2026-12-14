@@ -2,12 +2,12 @@
 // Your own files (the dashboard) always try the network first, so uploads to GitHub show up straight away.
 // Libraries from CDNs have fixed versions, so they're kept after the first download.
 // Supabase (your data) is never cached here — it always goes straight to the database.
-const CACHE = 'avn-app-df170efb6b';
+const CACHE = 'avn-app-28f832cd4d';
 const CDN = ['unpkg.com', 'cdn.jsdelivr.net', 'cdn.tailwindcss.com'];
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
-  caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('avn-app-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
 ));
 
 self.addEventListener('fetch', (e) => {
@@ -25,4 +25,23 @@ self.addEventListener('fetch', (e) => {
       return res;
     })));
   }
+});
+
+// Worker app messages (punch in / out, sheets taken, bundle finished) sent to the owner's phone.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'AVN EcoPlates', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'favicon-32.png', tag: d.tag || undefined,
+    data: { url: d.url || './?tab=workers' },
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './?tab=workers', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const win = list.find((c) => c.url.startsWith(self.registration.scope) && !c.url.includes('worker.html'));
+    if (win) return win.focus().then((w) => (w && w.navigate ? w.navigate(url) : w));
+    return self.clients.openWindow(url);
+  }));
 });
