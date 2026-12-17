@@ -1,6 +1,6 @@
 // AVN Worker (worker.html) — lets the installed app open fast. Its own files always try the network first,
 // so updates show straight away; the database (Supabase) is never cached.
-const CACHE = 'avn-worker-19c1418ca2';
+const CACHE = 'avn-worker-ff2e288068';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(
